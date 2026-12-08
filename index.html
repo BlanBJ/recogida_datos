@@ -3,51 +3,261 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Formulario estudio usabilidad dispositivo</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.contenedor{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+h1{
+    margin-top:0;
+    text-align:center;
+}
+
+label{
+    display:block;
+    margin-top:18px;
+    margin-bottom:6px;
+    font-weight:bold;
+}
+
+input,
+select{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    font-size:16px;
+}
+
+.checkbox{
+    margin-top:20px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+}
+
+.checkbox input{
+    width:auto;
+    margin-top:3px;
+}
+
+button{
+    width:100%;
+    margin-top:25px;
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    background:#0066cc;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0052a3;
+}
+
+#mensaje{
+    margin-top:20px;
+    padding:12px;
+    border-radius:6px;
+    display:none;
+}
+
+.exito{
+    background:#dff0d8;
+    color:#27632a;
+}
+
+.error{
+    background:#f8d7da;
+    color:#842029;
+}
+
+</style>
 </head>
+
 <body>
 
-<form>
+<div class="contenedor">
 
-<input type="hidden" id="codigo_participante" name="codigo_participante">
+    <h1>Formulario estudio usabilidad dispositivo</h1>
 
-<label for="edad">Edad</label>
-<input type="number" id="edad" name="edad">
+    <form id="formulario">
 
-<label for="sexo">Sexo</label>
-<select id="sexo" name="sexo">
-<option value="1">Femenino</option>
-<option value="2">Masculino</option>
-<option value="3">Otro/No contesta</option>
-</select>
+        <label for="edad">Edad</label>
+        <input
+            type="number"
+            id="edad"
+            min="18"
+            max="65"
+            required>
 
-<label for="unidad_asistencial">
-Unidad asistencial donde realiza su desarrollo profesional
-</label>
-<select id="unidad_asistencial" name="unidad_asistencial">
-<option value="1">Hospitalización</option>
-<option value="2">Críticos</option>
-<option value="3">Urgencia</option>
-<option value="4">Otros</option>
-</select>
+        <label for="sexo">Sexo</label>
+        <select id="sexo" required>
+            <option value="">Seleccione...</option>
+            <option value="1">Femenino</option>
+            <option value="2">Masculino</option>
+            <option value="3">Otro / No contesta</option>
+        </select>
 
-<label for="sujecciones_fisicas">
-Experiencia con pacientes portadores de sujecciones físicas
-</label>
-<select></select> id="
+        <label for="unidad_asistencial">
+            Unidad asistencial donde realiza su desarrollo profesional
+        </label>
 
-<input
-type="text"
-id="sujecciones_físicas"
-name="sujecciones_físicas">
+        <select id="unidad_asistencial" required>
+            <option value="">Seleccione...</option>
+            <option value="1">Hospitalización</option>
+            <option value="2">Críticos</option>
+            <option value="3">Urgencia</option>
+            <option value="4">Otros</option>
+        </select>
 
-<input
-type="number"
-id="tiempo_experiencia_profesional"
-name="tiempo_experiencia_profesional">
+        <label for="sujecciones_fisicas">
+            Experiencia con pacientes portadores de sujecciones físicas
+        </label>
 
+        <select id="sujecciones_fisicas" required>
+            <option value="">Seleccione...</option>
+            <option value="1">Sí</option>
+            <option value="2">No</option>
+        </select>
 
+        <label for="tiempo_experiencia_profesional">
+            Tiempo de experiencia profesional
+        </label>
 
+        <select
+            id="tiempo_experiencia_profesional"
+            required>
+            <option value="">Seleccione...</option>
+            <option value="1">0-5 años</option>
+            <option value="2">5-10 años</option>
+            <option value="3">10-15 años</option>
+            <option value="4">&lt;20 años</option>
+        </select>
 
-SUPABASE_URL = "https://kanyaqbcvgmnfkpgbnhk.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_JO9dJ7lUaVOFBPDwoZDBCg_FcdomQHz"
+        <div class="checkbox">
+            <input
+                type="checkbox"
+                id="consentimiento"
+                required>
+
+            <label for="consentimiento">
+                He leído la información del estudio y doy mi consentimiento para participar.
+            </label>
+        </div>
+
+        <button type="submit">
+            Enviar datos
+        </button>
+
+    </form>
+
+    <div id="mensaje"></div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://kanyaqbcvgmnfkpgbnhk.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"TU_CLAVE_ANON_PUBLICA";
+
+const supabaseClient =
+supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+const formulario =
+document.getElementById("formulario");
+
+const mensaje =
+document.getElementById("mensaje");
+
+formulario.addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    mensaje.style.display = "none";
+
+    const datos = {
+
+        consentimiento: true,
+
+        edad: Number(
+            document.getElementById("edad").value
+        ),
+
+        sexo: Number(
+            document.getElementById("sexo").value
+        ),
+
+        unidad_asistencial: Number(
+            document.getElementById("unidad_asistencial").value
+        ),
+
+        sujecciones_fisicas: Number(
+            document.getElementById("sujecciones_fisicas").value
+        ),
+
+        tiempo_experiencia_profesional: Number(
+            document.getElementById(
+                "tiempo_experiencia_profesional"
+            ).value
+        )
+
+    };
+
+    const { error } = await supabaseClient
+        .from("recogida_datos")
+        .insert([datos]);
+
+    if(error){
+
+        mensaje.className = "error";
+        mensaje.style.display = "block";
+        mensaje.textContent =
+            "Error al guardar los datos: " + error.message;
+
+        return;
+    }
+
+    formulario.reset();
+
+    mensaje.className = "exito";
+    mensaje.style.display = "block";
+    mensaje.textContent =
+        "Datos enviados correctamente.";
+
+});
+
+</script>
+
+</body>
+</html>
